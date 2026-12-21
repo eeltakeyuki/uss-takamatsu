@@ -141,7 +141,6 @@
         const slideshowData = [
             { url: "https://storage.googleapis.com/eeltakeyuki_bucket/thumbnail/4669.jpg" },
             { url: "https://storage.googleapis.com/eeltakeyuki_bucket/thumbnail/S__175636498_0.jpg" },
-            { url: "https://storage.googleapis.com/eeltakeyuki_bucket/thumbnail/S__175636498_0.jpg" },
             { url: "https://storage.googleapis.com/eeltakeyuki_bucket/thumbnail/S__175636495_0.jpg" },
             { url: "https://storage.googleapis.com/eeltakeyuki_bucket/thumbnail/S__175636496_0.jpg" }
         ];
@@ -194,25 +193,53 @@
                 const sectionEl = document.createElement('section');
                 sectionEl.className = 'section';
                 const icon = sectionData.tab.includes('年') ? '📅' : (sectionData.tab === 'おすすめ再生リスト' ? '⭐' : '▶️');
-                sectionEl.innerHTML = `<h2><span class="icon">${icon}</span>${sectionData.tab}</h2>`;
+                const heading = document.createElement('h2');
+                const iconSpan = document.createElement('span');
+                iconSpan.className = 'icon';
+                iconSpan.textContent = icon;
+                heading.appendChild(iconSpan);
+                heading.appendChild(document.createTextNode(sectionData.tab));
+                sectionEl.appendChild(heading);
 
                 const gridEl = document.createElement('div');
                 gridEl.className = 'video-grid';
 
                 sectionData.lists.forEach(list => {
-                    const thumbUrl = `https://storage.googleapis.com/eeltakeyuki_bucket/thumbnail/${list.id}.jpg`;
-                    const playlistUrl = `https://www.youtube.com/playlist?list=${list.id}`;
+                    const cleanId = list.id.split('&')[0];
+                    const thumbUrl = `https://storage.googleapis.com/eeltakeyuki_bucket/thumbnail/${cleanId}.jpg`;
+                    const playlistUrl = `https://www.youtube.com/playlist?list=${encodeURIComponent(cleanId)}`;
 
                     const itemEl = document.createElement('div');
                     itemEl.className = 'video-item';
-                    itemEl.innerHTML = `
-                        <a href="${playlistUrl}" target="_blank">
-                            <img src="${thumbUrl}" alt="${list.title}" onerror="this.src='https://storage.googleapis.com/eeltakeyuki_bucket/thumbnail/default.jpg';">
-                        </a>
-                        <div class="video-title">
-                            <a href="${playlistUrl}" target="_blank">${list.title}</a>
-                        </div>
-                    `;
+
+                    const imageLink = document.createElement('a');
+                    imageLink.href = playlistUrl;
+                    imageLink.target = '_blank';
+                    imageLink.rel = 'noopener noreferrer';
+
+                    const img = document.createElement('img');
+                    img.src = thumbUrl;
+                    img.alt = list.title;
+                    img.addEventListener('error', () => {
+                        if (!img.dataset.fallbackApplied) {
+                            img.dataset.fallbackApplied = 'true';
+                            img.src = 'https://storage.googleapis.com/eeltakeyuki_bucket/thumbnail/default.jpg';
+                        }
+                    });
+                    imageLink.appendChild(img);
+
+                    const titleEl = document.createElement('div');
+                    titleEl.className = 'video-title';
+
+                    const titleLink = document.createElement('a');
+                    titleLink.href = playlistUrl;
+                    titleLink.target = '_blank';
+                    titleLink.rel = 'noopener noreferrer';
+                    titleLink.textContent = list.title;
+                    titleEl.appendChild(titleLink);
+
+                    itemEl.appendChild(imageLink);
+                    itemEl.appendChild(titleEl);
                     gridEl.appendChild(itemEl);
                 });
 

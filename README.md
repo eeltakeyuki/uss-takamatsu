@@ -58,8 +58,13 @@ uss-takamatsu/
 # 依存ライブラリのインストール
 pip install requests
 
-# サムネイル取得スクリプトの実行
+# 環境変数に YouTube Data API v3 キーを設定して実行（index.html の欠落サムネイルを自動取得）
+$env:YOUTUBE_API_KEY = "YOUR_API_KEY"  # PowerShell の場合
 python download_thumbnail.py
+
+# 全件再取得・特定IDのみ取得する場合
+python download_thumbnail.py --all
+python download_thumbnail.py --ids PLAYLIST_ID_1 PLAYLIST_ID_2
 ```
 
 ---

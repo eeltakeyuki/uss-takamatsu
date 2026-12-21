@@ -1,10 +1,11 @@
-const CACHE_NAME = 'uss-takamatsu-v16'; // ★更新時はここを v2, v3... と書き換えます
+const CACHE_NAME = 'uss-takamatsu-v17'; // ★更新時はここを v18, v19... と書き換えます
 const STATIC_ASSETS = [
   './index.html',
   './manifest.json',
   './usslogo.png',
   './favicon-192x192.png',
   './favicon-512x512.png',
+  './thumbnail/default.jpg',
 ];
 
 // 1. インストール（新しいアセットの事前キャッシュと即時有効化）
@@ -27,10 +28,11 @@ self.addEventListener('activate', event => {
 
 // 3. リクエスト制御（ネットワーク優先で常に最新を取得）
 self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url);
-
-  // POST等の取得以外の方法や、DevTools拡張等のリクエストはスキップ
+  // POST等の取得以外の方法はスキップ
   if (event.request.method !== 'GET') return;
+
+  // http(s) 以外（chrome-extension 等）はスキップ
+  if (!event.request.url.startsWith('http')) return;
 
   // 自サイトのリソース & 外部リクエスト（YouTube等）ともに「ネットワーク優先」
   event.respondWith(
@@ -43,9 +45,19 @@ self.addEventListener('fetch', event => {
         }
         return response;
       })
-      .catch(() => {
+      .catch(async () => {
         // オフラインなどでネットワーク取得に失敗した時だけキャッシュを返す
-        return caches.match(event.request);
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+
+        // キャッシュ未ヒット時のフォールバック
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
+        if (event.request.destination === 'image') {
+          return caches.match('./thumbnail/default.jpg');
+        }
+        return Response.error();
       })
   );
 });
